@@ -233,6 +233,19 @@
   #expediciones { padding: 84px 0 36px; }
   #expediciones .lead { max-width: 1000px; }
   .exp { margin-top: 22px; }
+  .rdx { margin-top: 24px; }
+  .rdx h3 { font-size: 1.15rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; }
+  .rdx p { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .rdx small { display: block; margin-top: 8px; font-size: .75rem; color: var(--muted); }
+  .rdx-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+  .rdx-list button { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, transform .2s, box-shadow .2s; }
+  .rdx-list button:hover, .rdx-list button:focus-visible { border-color: var(--teal); transform: translateY(-2px); outline: none; }
+  .rdx-list .rdx-fecha { font-size: .85rem; color: var(--orange); }
+  .rdx-list .rdx-nombre { font-size: 1rem; font-weight: 600; }
+  .rdx-list .rdx-estado { margin-top: 4px; padding: 3px 10px; border-radius: 999px; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); color: var(--muted); }
+  .rdx-list [data-estado="activa"] { border-color: var(--teal); box-shadow: 0 0 22px rgba(77, 227, 208, .28); }
+  .rdx-list [data-estado="activa"] .rdx-estado { background: var(--teal); border-color: var(--teal); color: #04201d; font-weight: 700; }
+  .rdx-list [data-estado="fin"] { opacity: .55; }
   .exp-stage { position: relative; isolation: isolate; overflow: hidden; height: clamp(420px, 56vh, 540px); border-radius: var(--radius); border: 1px solid var(--line); background: #0a1020; outline: none; }
   .exp-stage:focus-visible { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(77, 227, 208, .4); }
   .exp-bg { position: absolute; inset: 0; z-index: -3; }
@@ -273,6 +286,8 @@
   .exp-strip button[aria-current="true"] .ico .num-badge { opacity: 1; }
   .exp-strip button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
   @media (max-width: 760px) {
+    .rdx-list { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .rdx-list button { padding: 12px; }
     .exp-stage { height: auto; display: flex; flex-direction: column; }
     .exp-bg { position: relative; inset: auto; height: 210px; order: -1; z-index: 0; }
     .exp-shade { display: none; }
@@ -570,6 +585,13 @@
         que se canjean gratis en cualquier partida desde la Anomalía Espacial. Desde 2021 ya van 23: elige una abajo o usa las flechas.
       </p>
 
+      <div class="rdx reveal" id="rdx" hidden>
+        <h3>Calendario Redux · fiestas 2026-2027</h3>
+        <p>Hello Games repone cuatro expediciones: si te perdiste alguna, ahora puedes jugarla y ganar sus recompensas. Toca una para ver de qué trata.</p>
+        <div class="rdx-list" id="rdxList"></div>
+        <small>Fechas oficiales. La hora del cambio puede variar unas horas.</small>
+      </div>
+
       <div class="exp reveal" id="exp">
         <div class="exp-stage" id="expStage" tabindex="0" aria-label="Expediciones de No Man's Sky. Usa las flechas del teclado para cambiar de expedición.">
           <div class="exp-bg"><img class="on" alt=""><img alt=""></div>
@@ -845,11 +867,38 @@
       setBg(SRC + x.dir + '/' + x.shots[i]);
       Array.prototype.forEach.call(shots.children, function (b, k) { b.classList.toggle('on', k === i); });
     }
+    // Reposiciones (Redux): "redux": [inicio, fin] en expeditions.json. La del día de "fin" ya cuenta como terminada.
+    var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    function hoy() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function estado(x) { var h = hoy(); return h >= x.redux[1] ? 'fin' : h >= x.redux[0] ? 'activa' : 'proxima'; }
+    function dia(f) { return +f.slice(8) + ' ' + MESES[+f.slice(5, 7) - 1]; }
+    function quedan(f) {
+      var n = Math.round((Date.parse(f) - Date.parse(hoy())) / 86400000);
+      return n === 1 ? 'queda 1 día' : 'quedan ' + n + ' días';
+    }
+    function calendario() {
+      var redux = list.filter(function (x) { return x.redux; }).sort(function (a, b) { return a.redux[0] < b.redux[0] ? -1 : 1; });
+      if (!redux.some(function (x) { return estado(x) !== 'fin'; })) return;
+      var box = document.getElementById('rdxList');
+      redux.forEach(function (x) {
+        var e = estado(x), b = el('button');
+        b.type = 'button'; b.dataset.n = x.n; b.dataset.estado = e;
+        b.appendChild(el('span', 'rdx-fecha', dia(x.redux[0]) + ' – ' + dia(x.redux[1])));
+        b.appendChild(el('span', 'rdx-nombre', x.name));
+        b.appendChild(el('span', 'rdx-estado', e === 'fin' ? 'Terminada' : e === 'activa' ? 'Disponible · ' + quedan(x.redux[1]) : 'Próxima'));
+        b.addEventListener('click', function () {
+          show(list.indexOf(x));
+          stage.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        });
+        box.appendChild(b);
+      });
+      document.getElementById('rdx').hidden = false;
+    }
     function show(i) {
       cur = (i + list.length) % list.length;
       var x = list[cur];
       var b = document.getElementById('expBadge'); b.textContent = ''; b.appendChild(patch(x, 'ico'));
-      document.getElementById('expNum').textContent = 'Expedición ' + pad(x.n) + (x.now ? ' · la más reciente' : '');
+      document.getElementById('expNum').textContent = 'Expedición ' + pad(x.n) + (x.redux && estado(x) === 'activa' ? ' · disponible ahora' : x.now ? ' · la más reciente' : '');
       document.getElementById('expName').textContent = x.name;
       document.getElementById('expDate').textContent = x.date;
       document.getElementById('expTag').textContent = x.tag;
@@ -884,7 +933,10 @@
         strip.appendChild(b);
       });
       note.textContent = 'Datos e imágenes de los anuncios oficiales de Hello Games (Steam / nomanssky.com) y de la wiki de la comunidad; las insignias vienen de Assistant for No Man’s Sky. Las fechas son aproximadas.';
-      show(list.length - 1);
+      calendario();
+      // Abre en la reposición que se puede jugar hoy; si no hay, en la más reciente
+      var viva = list.filter(function (x) { return x.redux && estado(x) === 'activa'; })[0];
+      show(viva ? list.indexOf(viva) : list.length - 1);
     }
     stage.querySelector('.exp-prev').addEventListener('click', function () { show(cur - 1); });
     stage.querySelector('.exp-next').addEventListener('click', function () { show(cur + 1); });

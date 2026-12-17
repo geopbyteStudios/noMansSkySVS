@@ -85,6 +85,7 @@
   },
   {
     "n": 15, "dir": "15-aquarius", "name": "Aquarius", "date": "4 de septiembre de 2024", "patch": true, "shots": ["s1.jpg", "s2.jpg"],
+    "redux": ["2026-11-25", "2026-12-09"],
     "tag": "Pesca alienígena",
     "text": "La actualización Aquarius trajo la pesca al juego, y su expedición propone una aventura acuática por la galaxia: cañas, botes, criaturas marinas que catalogar y personalización de buceo con trajes submarinos.",
     "rewards": ""
@@ -121,18 +122,21 @@
   },
   {
     "n": 21, "dir": "21-remnant", "name": "Remnant", "date": "11 de febrero de 2026", "patch": false, "shots": ["s1.jpg", "s2.jpg"],
+    "redux": ["2026-12-09", "2026-12-23"],
     "tag": "Convoyes de chatarra",
     "text": "Junto con la actualización Remnant y su pistola de gravedad, los viajeros forman convoyes para limpiar y recuperar un planeta cubierto de restos: puedes ser transportista, parte de la cuadrilla con la pistola de gravedad o encargado de un desguace.",
     "rewards": "decenas de piezas para vehículos y un conjunto de armadura de estilo steampunk."
   },
   {
     "n": 22, "dir": "22-swarm", "name": "The Swarm", "date": "27 de mayo de 2026", "patch": false, "shots": ["s1.jpg", "s2.jpg"],
+    "redux": ["2027-01-06", "2027-01-20"],
     "tag": "Tres equipos contra el enjambre",
     "text": "Los viajeros se reparten en tres equipos, cada uno con nave y uniforme de su color, para hacer frente a una enorme amenaza sobre los planetas. Deben cooperar para construir el Núcleo Prismático completando misiones de Purga, Restauración y Sabotaje, y así desbloquear la batalla final.",
     "rewards": "el rifle y la mochila de vuelo Direwasp, un conjunto de seis piezas, carteles, calcomanías y títulos."
   },
   {
     "n": 23, "dir": "23-journey", "name": "Our Journey Continues", "date": "16 de septiembre de 2026", "patch": false, "shots": ["s1.jpg", "s2.jpg"], "now": true,
+    "redux": ["2026-12-23", "2027-01-06"],
     "tag": "La expedición del 10.º aniversario",
     "text": "Celebra diez años de No Man's Sky con comentarios de los desarrolladores, recompensas de nostalgia y elementos resucitados de versiones antiguas del juego, con guiños escondidos para los veteranos. Dura unas seis semanas.",
     "rewards": "nueve cuadros con portadas de actualizaciones históricas, un muñeco para la cabina, la multiherramienta Starbound v0.27, la nave dorada Rasamama S36, un Interceptor Sentinel de época y un diplodocus de compañía."
